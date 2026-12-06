@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, TextInput, Pressable, StyleSheet } from 'react-native';
+import { router } from 'expo-router';
 import { sendMessage } from '../lib/chat';
 import { askNotificationPermission } from '../lib/notifications';
 import { useChat } from '../hooks/useChat';
+import { useAuth } from '../context/AuthContext';
 
 type ChatPanelProps = {
   eventId: number;
@@ -11,6 +13,7 @@ type ChatPanelProps = {
 
 export function ChatPanel({ eventId, eventTitle }: ChatPanelProps) {
   const { messages, status } = useChat(eventId, eventTitle);
+  const { user } = useAuth();
   const [text, setText] = useState('');
 
   useEffect(() => {
@@ -32,21 +35,32 @@ export function ChatPanel({ eventId, eventTitle }: ChatPanelProps) {
     <View style={styles.container}>
       <Text style={styles.heading}>Live chat</Text>
 
-      <TextInput
-        value={text}
-        onChangeText={setText}
-        placeholder="Write a message"
-        maxLength={200}
-        style={styles.input}
-      />
+      {user ? (
+        <>
+          <TextInput
+            value={text}
+            onChangeText={setText}
+            placeholder="Write a message"
+            maxLength={200}
+            style={styles.input}
+          />
 
-      <Pressable
-        onPress={handleSend}
-        disabled={isDisabled}
-        style={[styles.button, isDisabled && styles.buttonDisabled]}
-      >
-        <Text style={styles.buttonText}>Send</Text>
-      </Pressable>
+          <Pressable
+            onPress={handleSend}
+            disabled={isDisabled}
+            style={[styles.button, isDisabled && styles.buttonDisabled]}
+          >
+            <Text style={styles.buttonText}>Send</Text>
+          </Pressable>
+        </>
+      ) : (
+        <Pressable
+          onPress={() => router.push('/login')}
+          style={styles.button}
+        >
+          <Text style={styles.buttonText}>Sign in to chat</Text>
+        </Pressable>
+      )}
 
       {status === 'connecting' && <Text style={styles.status}>Connecting</Text>}
       {status === 'error' && <Text style={styles.status}>Chat unavailable</Text>}

@@ -1,6 +1,7 @@
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
+import { AuthProvider } from '../src/context/AuthContext';
 
 const queryClient = new QueryClient();
 
@@ -8,7 +9,12 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <QueryClientProvider client={queryClient}>
-        <Stack />
+        <AuthProvider>
+          <Stack>
+            <Stack.Screen name="login" options={{ title: 'Sign in' }} />
+            <Stack.Screen name="account" options={{ title: 'Account' }} />
+          </Stack>
+        </AuthProvider>
       </QueryClientProvider>
     </GestureHandlerRootView>
   );
